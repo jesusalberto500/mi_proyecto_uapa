@@ -1,0 +1,21 @@
+id_paciente,nombre,telefono,historial_clinico
+1,Juan Perez,809-555-1234,HC-1001
+2,Ana Gomez,809-555-5678,HC-1002
+3,Carlos Silva,809-555-9012,HC-1003
+4,María Torres,809-555-3456,HC-1004
+5,Lucia Perez,809-555-7890,HC-1005
+6,Miguel Santos,809-555-2345,HC-1006
+7,Elena Cruz,809-555-6789,HC-1007
+8,Daniel Vega,809-555-1122,HC-1008
+9,Isabel Ortiz,809-555-3344,HC-1009
+10,Jose Martinez,809-555-5566,HC-1010
+11,Patricia Suarez,809-555-7788,HC-1011
+12,Ricardo Alcantara,809-555-9900,HC-1012
+13,Valeria Peña,809-555-1235,HC-1013
+14,Cesar Fernandez,809-555-5679,HC-1014
+15,Sandra Ramirez,809-555-9013,HC-1015
+16,Francisco Jimenez,809-555-3457,HC-1016
+17,Ana Martinez,809-555-7891,HC-1017
+18,Roberto Diaz,809-555-2346,HC-1018
+19,Monica Suarez,809-555-6780,HC-1019
+20,Alberto Ramirez,809-555-1123,HC-1020

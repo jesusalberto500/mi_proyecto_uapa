@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Salud Integral</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Clínica Salud Integral</h1>
+            <p>Gestión de citas y análisis de ausentismo para mejorar la agenda médica.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="kpis">
+            <article class="card">
+                <h2>Pacientes</h2>
+                <p>{{ counts.pacientes }}</p>
+            </article>
+            <article class="card">
+                <h2>Médicos</h2>
+                <p>{{ counts.medicos }}</p>
+            </article>
+            <article class="card">
+                <h2>Citas</h2>
+                <p>{{ counts.citas }}</p>
+            </article>
+        </section>
+
+        <section class="form-card">
+            <h2>Registrar nuevo paciente</h2>
+            <form method="post" action="/">
+                <input type="hidden" name="action" value="patient">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required>
+
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono">
+
+                <label for="historial">Historial clínico</label>
+                <input type="text" id="historial" name="historial" required>
+
+                <button type="submit">Registrar paciente</button>
+            </form>
+        </section>
+
+        <section class="form-card">
+            <h2>Registrar nueva cita</h2>
+            <form method="post" action="/">
+                <input type="hidden" name="action" value="cita">
+
+                <label for="paciente_id">Paciente</label>
+                <select id="paciente_id" name="paciente_id" required>
+                    <option value="">Seleccione un paciente</option>
+                    {% for paciente in pacientes %}
+                        <option value="{{ paciente.id_paciente }}">{{ paciente.nombre }} ({{ paciente.historial_clinico }})</option>
+                    {% endfor %}
+                </select>
+
+                <label for="medico_id">Médico</label>
+                <select id="medico_id" name="medico_id" required>
+                    <option value="">Seleccione un médico</option>
+                    {% for medico in medicos %}
+                        <option value="{{ medico.id_medico }}">{{ medico.nombre }} - {{ medico.especialidad }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="fecha_hora">Fecha y hora</label>
+                <input type="datetime-local" id="fecha_hora" name="fecha_hora" required>
+
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado">
+                    <option value="Asistió">Asistió</option>
+                    <option value="No Asistió">No Asistió</option>
+                    <option value="Cancelada">Cancelada</option>
+                </select>
+
+                <button type="submit">Registrar cita</button>
+            </form>
+        </section>
+
+        <section class="form-card">
+            <h2>Próximas citas</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Fecha y hora</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas %}
+                            <tr>
+                                <td>{{ cita.id_cita }}</td>
+                                <td>{{ cita.paciente.nombre }}</td>
+                                <td>{{ cita.medico.nombre }}</td>
+                                <td>{{ cita.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <form method="post" action="/" class="estado-form">
+                                        <input type="hidden" name="action" value="actualizar_estado">
+                                        <input type="hidden" name="cita_id" value="{{ cita.id_cita }}">
+                                        <div class="estado-row">
+                                            <select name="nuevo_estado" aria-label="Nuevo estado de cita">
+                                                <option value="Asistió" {% if cita.estado == 'Asistió' %}selected{% endif %}>Asistió</option>
+                                                <option value="No Asistió" {% if cita.estado == 'No Asistió' %}selected{% endif %}>No Asistió</option>
+                                                <option value="Cancelada" {% if cita.estado == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                                            </select>
+                                            <button type="submit">Guardar</button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No hay citas programadas aún.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="report-card">
+            <h2>Indicadores clave</h2>
+            {% if metrics %}
+                <ul>
+                    <li>Tasa de ausentismo global: {{ metrics.tasa_ausentismo_global }}%</li>
+                    <li>Ingreso total potencial: RD$ {{ metrics.ingreso_total }}</li>
+                    <li>Ingreso real: RD$ {{ metrics.ingreso_real }}</li>
+                    <li>Pérdida por no-show: RD$ {{ metrics.perdida_no_show }}</li>
+                    <li>Porcentaje ingreso perdido: {{ metrics.porcentaje_perdida_ingresos }}%</li>
+                </ul>
+                <div class="charts">
+                    <div class="chart-card">
+                        <h3>No-show por especialidad</h3>
+                        <img src="/grafico/grafico_ausentismo_por_especialidad.png" alt="No-show por especialidad">
+                    </div>
+                    <div class="chart-card">
+                        <h3>No-show por turno</h3>
+                        <img src="/grafico/grafico_no_show_por_turno.png" alt="No-show por turno">
+                    </div>
+                </div>
+            {% else %}
+                <p>No hay datos disponibles para analizar.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Clínica Salud Integral © 2026</p>
+        </div>
+    </footer>
+</body>
+</html>
